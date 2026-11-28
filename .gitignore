@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+output/
+cache/
+*.bin
+*.pt
+*.safetensors
+data/
+.DS_Store
+.ipynb_checkpoints/

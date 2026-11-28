@@ -1,0 +1,18 @@
+# Verified working on an RTX 4070 SUPER (Ada / sm_89), Python 3.11.
+# The upstream repo pins torch 1.13 which has no Ada kernels; we use torch 2.x and keep the old
+# transformers/datasets stack it was written against (with hub/numpy/pyarrow/pandas pinned to
+# versions that still work with transformers 4.37.2).
+torch==2.4.1            # install from the cu121 index: --index-url https://download.pytorch.org/whl/cu121
+transformers==4.37.2
+datasets==2.14.7
+accelerate==0.27.2
+peft==0.6.0
+huggingface_hub==0.20.3
+tokenizers==0.15.2
+numpy==1.26.4
+pyarrow==14.0.2
+pandas==2.0.3
+matplotlib==3.7.0
+sentencepiece
+protobuf
+gdown

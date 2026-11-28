@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffusion Sudoku — watch it self-correct</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --ink:#e8eaed; --muted:#9aa0aa; --line:#272b34;
+    --given:#aeb4bf; --fill:#6ea8fe; --flash:#46d36b; --clash:#ff5c66; --accent:#6ea8fe;
+  }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme="dark"]){
+      --bg:#f6f7f9; --panel:#ffffff; --ink:#1a1d23; --muted:#5b6270; --line:#e3e6ea;
+      --given:#333a45; --fill:#1f6feb; --flash:#1a9e49; --clash:#d6323c; --accent:#1f6feb;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;padding:24px 16px 64px}
+  .wrap{max-width:880px;margin:0 auto}
+  h1{font-size:1.5rem;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 20px;font-size:.95rem}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
+  button,select{background:var(--panel);color:var(--ink);border:1px solid var(--line);
+    border-radius:9px;padding:8px 14px;font-size:.9rem;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  input[type=range]{accent-color:var(--accent)}
+  .boards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:640px){.boards{grid-template-columns:1fr}}
+  .board{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .board h2{font-size:1rem;margin:0 0 2px}
+  .board .meta{color:var(--muted);font-size:.82rem;margin:0 0 10px;min-height:1.2em}
+  .grid{display:grid;grid-template-columns:repeat(9,1fr);aspect-ratio:1;gap:1px;
+    background:var(--line);border:2px solid var(--muted);border-radius:6px;overflow:hidden}
+  .cell{background:var(--panel);display:flex;align-items:center;justify-content:center;
+    font-variant-numeric:tabular-nums;font-weight:600;font-size:clamp(13px,3.4vw,20px);
+    transition:background .18s,color .18s}
+  .cell.given{color:var(--given);background:color-mix(in srgb,var(--panel) 86%,var(--muted))}
+  .cell.fill{color:var(--fill)}
+  .cell.flash{background:color-mix(in srgb,var(--panel) 60%,var(--flash));color:#fff}
+  .cell.clash{background:color-mix(in srgb,var(--panel) 45%,var(--clash));color:#fff}
+  .cell.bcol{border-right:2px solid var(--muted)}
+  .cell.brow{border-bottom:2px solid var(--muted)}
+  .tag{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:999px;
+    border:1px solid var(--line);color:var(--muted);margin-left:6px}
+  .tag.ok{color:var(--flash);border-color:var(--flash)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.8rem;margin:16px 0 0}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .foot{color:var(--muted);font-size:.82rem;margin-top:26px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Diffusion Sudoku: watch it fix its own mistakes</h1>
+  <p class="sub">A masked diffusion model fills many cells at once. Commit too many and they
+    clash (two of a digit in a row/box). The <b>baseline</b> spreads commits over several passes;
+    the <b>corrector</b> commits almost everything at once, then re-masks only the clashing cells
+    and re-predicts them — solving in far fewer forward passes.</p>
+
+  <div class="controls">
+    <label>Puzzle <select id="puzzle"></select></label>
+    <button id="play" class="primary">▶ Play</button>
+    <button id="step">Step ▸</button>
+    <button id="reset">⟲ Reset</button>
+    <label>Speed <input id="speed" type="range" min="1" max="10" value="5"></label>
+    <span id="stepinfo" class="tag"></span>
+  </div>
+
+  <div class="boards">
+    <div class="board">
+      <h2>Baseline <span class="tag">confidence schedule</span></h2>
+      <div class="meta" id="meta-baseline"></div>
+      <div class="grid" id="grid-baseline"></div>
+    </div>
+    <div class="board">
+      <h2>Corrector <span class="tag">clash repair</span></h2>
+      <div class="meta" id="meta-corrector"></div>
+      <div class="grid" id="grid-corrector"></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i class="dot" style="background:var(--given)"></i> given clue</span>
+    <span><i class="dot" style="background:var(--fill)"></i> committed</span>
+    <span><i class="dot" style="background:var(--flash)"></i> just filled</span>
+    <span><i class="dot" style="background:var(--clash)"></i> clash (rule violation)</span>
+  </div>
+
+  <p class="foot">NFE = number of model forward passes (the speed cost). Lower is faster. Traces are
+    pre-recorded from a 6M-parameter diffusion model trained on Sudoku; the page just replays them.</p>
+</div>
+<script src="traces.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

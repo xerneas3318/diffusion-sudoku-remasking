@@ -1,0 +1,67 @@
+{
+  "ckpt": "/home/xerneas/genai/diffusion-vs-ar/output/sudoku/full",
+  "n": 300,
+  "tracks": {
+    "confidence": [
+      {
+        "T": 1,
+        "nfe": 1,
+        "solve_rate": 0.47,
+        "valid_rate": 0.47,
+        "mean_clashes": 2.75,
+        "sec": 0.2
+      },
+      {
+        "T": 2,
+        "nfe": 2,
+        "solve_rate": 0.7533333333333333,
+        "valid_rate": 0.7533333333333333,
+        "mean_clashes": 1.0333333333333334,
+        "sec": 0.3
+      },
+      {
+        "T": 3,
+        "nfe": 3,
+        "solve_rate": 0.9166666666666666,
+        "valid_rate": 0.9166666666666666,
+        "mean_clashes": 0.32,
+        "sec": 0.4
+      },
+      {
+        "T": 4,
+        "nfe": 4,
+        "solve_rate": 0.9566666666666667,
+        "valid_rate": 0.9566666666666667,
+        "mean_clashes": 0.16,
+        "sec": 0.5
+      },
+      {
+        "T": 5,
+        "nfe": 5,
+        "solve_rate": 0.9866666666666667,
+        "valid_rate": 0.9866666666666667,
+        "mean_clashes": 0.043333333333333335,
+        "sec": 0.6
+      },
+      {
+        "T": 6,
+        "nfe": 6,
+        "solve_rate": 0.9933333333333333,
+        "valid_rate": 0.9933333333333333,
+        "mean_clashes": 0.02,
+        "sec": 0.7
+      }
+    ]
+  },
+  "nfe_at_target": {
+    "0.99": {
+      "confidence": 6
+    },
+    "0.95": {
+      "confidence": 4
+    },
+    "0.9": {
+      "confidence": 3
+    }
+  }
+}
