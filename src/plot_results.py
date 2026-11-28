@@ -15,15 +15,16 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 COLORS = {"confidence": "#4C72B0", "corrector": "#C44E52", "remdm": "#55A868",
-          "rule": "#8172B3"}
+          "rule": "#8172B3", "corrector_plain": "#DD8452"}
 LABEL = {"confidence": "Confidence schedule (baseline)",
          "corrector": "Rule-guided clash repair",
          "remdm": "ReMDM stochastic remask",
-         "rule": "Rule (scheduled)"}
+         "rule": "Rule (scheduled)",
+         "corrector_plain": "Clash repair, no escalation (ablation)"}
 
 
 def xcost(track, rec):
-    return rec["mean_nfe"] if track == "corrector" else rec["nfe"]
+    return rec["mean_nfe"] if track in ("corrector", "corrector_plain") else rec["nfe"]
 
 
 def main():

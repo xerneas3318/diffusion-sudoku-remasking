@@ -86,6 +86,24 @@ def num_clashing_cells(grid: np.ndarray) -> int:
     return int(clash_mask(grid).sum())
 
 
+def clashing_unit_cells(grid81: np.ndarray) -> np.ndarray:
+    """bool[81]: every cell belonging to a unit (row/col/box) that currently contains a duplicate.
+    Used to escalate the corrector — re-predict a whole conflicted region jointly, including the
+    anchor, to escape a stuck clash the anchored (keep-one) rule can't resolve."""
+    g = grid81.reshape(9, 9)
+    out = np.zeros(81, dtype=bool)
+    for unit in UNITS:
+        seen = {}
+        for c in unit:
+            v = int(grid81[c])
+            if v != EMPTY:
+                seen[v] = seen.get(v, 0) + 1
+        if any(cnt > 1 for cnt in seen.values()):
+            for c in unit:
+                out[c] = True
+    return out
+
+
 def is_complete(grid: np.ndarray) -> bool:
     return bool((grid != EMPTY).all())
 

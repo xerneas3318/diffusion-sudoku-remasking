@@ -38,10 +38,12 @@ NFE 1/2/3/4/5. The interesting regime is NFE 2–5, where clashes appear and cor
    regardless of constraints; tests whether a generic schedule matches the verifier.
 
 ## Result & limitation
-Rule-guided repair reaches ~95% exact-solve at ~1.7 mean NFE vs ~4 for the baseline (~2.3× fewer
-passes), then **plateaus** at ~95%. The residual failures are clash-free-but-wrong grids: a verifier
-sees no violation, so it cannot flag them. This is the known blind spot of constraint-only
-correction.
+Rule-guided repair reaches **98.8% exact-solve at ~1.8 mean NFE** vs ~6 for the baseline (~3.3×
+fewer passes). The keep-one-anchor rule alone plateaus at 95.4% (a few boards get stuck when the
+higher-confidence cell of a clash is the wrong one); an **escalation** step — when a board stops
+improving, re-mask the whole conflicted unit (anchor included) and re-predict it jointly — escapes
+the deadlock and lifts the ceiling to 98.8%. The last ~1% are hard clashes / clash-free-but-wrong
+boards a verifier can't localize.
 
 ## Roadmap
 - **Close the plateau with a learned planner (DDPD, arXiv 2410.06264):** a tiny head predicting

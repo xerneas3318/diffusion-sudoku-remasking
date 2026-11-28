@@ -21,7 +21,7 @@ import torch
 
 import numpy as np
 
-from sudoku_utils import (clash_mask_torch, ids_to_grid, anchored_remask,
+from sudoku_utils import (clash_mask_torch, ids_to_grid, anchored_remask, clashing_unit_cells,
                           MASK_ID, ID_OFFSET)
 from model_io import forward_logits
 
@@ -149,7 +149,7 @@ def decode(model, x, src_mask, T, cell_positions, track="confidence", schedule="
 
 @torch.no_grad()
 def decode_corrector(model, x, src_mask, cell_positions, max_rounds, record_trace=False,
-                     vocab_size=None):
+                     vocab_size=None, escalate_after=None):
     """Aggressive-commit + verifier-guided repair.
 
     Round 0 commits ALL solution cells from one forward pass (maximum parallelism). Each later
@@ -158,6 +158,9 @@ def decode_corrector(model, x, src_mask, cell_positions, max_rounds, record_trac
     Stops when a board is clash-free. NFE per puzzle == the round at which it first cleared (or
     max_rounds+1). This is the correction that actually buys speed: it targets the exact failure
     mode of parallel decoding instead of re-rolling a fixed fraction of cells.
+
+    ``escalate_after``: if a puzzle's clash count fails to decrease for this many rounds, re-mask
+    the WHOLE conflicted unit (anchor included) to escape a stuck clash the keep-one rule can't fix.
     """
     device = x.device
     init_maskable = _solution_region(src_mask).to(device)
@@ -171,6 +174,8 @@ def decode_corrector(model, x, src_mask, cell_positions, max_rounds, record_trac
     traces = [[] for _ in range(B)] if record_trace else None
     clash_curves = [[] for _ in range(B)]
     last_x0 = xt
+    prev_clash = [10 ** 9] * B
+    stuck = [0] * B
 
     for rnd in range(max_rounds + 1):
         logits = forward_logits(model, xt)
@@ -187,16 +192,22 @@ def decode_corrector(model, x, src_mask, cell_positions, max_rounds, record_trac
         clash = clash_mask_torch(grid_vals)                    # [B, 81]
         conf = x0_scores[:, cell_positions]
         for b in range(B):
-            clash_curves[b].append(int(clash[b].sum()))
-            if nfe_used[b] is None and int(clash[b].sum()) == 0:
+            n = int(clash[b].sum())
+            clash_curves[b].append(n)
+            if nfe_used[b] is None and n == 0:
                 nfe_used[b] = rnd + 1
+            stuck[b] = stuck[b] + 1 if (n > 0 and n >= prev_clash[b]) else 0
+            prev_clash[b] = n
 
         gv = grid_vals.cpu().numpy()
         cf = conf.float().cpu().numpy()
         remask_cells = np.zeros((B, 81), dtype=bool)
         for b in range(B):
             if clash[b].any():
-                remask_cells[b] = anchored_remask(gv[b], cf[b])
+                if escalate_after is not None and stuck[b] >= escalate_after:
+                    remask_cells[b] = clashing_unit_cells(gv[b])
+                else:
+                    remask_cells[b] = anchored_remask(gv[b], cf[b])
 
         if record_trace:
             # The corrector fills the whole board each round, so show every filled cell (clashing

@@ -19,13 +19,13 @@ parallelism.**
 ## Headline result (6M-param model, 500 held-out puzzles)
 
 The baseline (confidence schedule) breaks when forced to commit many cells per step. Rule-guided
-clash repair recovers most of the accuracy in far fewer forward passes:
+clash repair recovers the accuracy in far fewer forward passes:
 
 | Target exact-solve | Baseline (NFE) | Rule-guided corrector (mean NFE) | Speedup |
 |---|---|---|---|
 | 90% | 3 | ~1.5 | ~2.0× |
-| 95% | 4 | ~1.7 | ~2.3× |
-| 99% | 6 | — (plateaus ~95%) | — |
+| 95% | 4 | ~1.6 | ~2.4× |
+| ~99% (98.8%) | 6 | ~1.8 | ~3.3× |
 
 ![solve rate vs NFE](results/fig_pareto.png)
 
@@ -33,9 +33,12 @@ clash repair recovers most of the accuracy in far fewer forward passes:
   1,2,3,4,5; reaches 100% by NFE 10.
 - **Rule-guided clash repair (ours):** commits *all* cells in one pass, then re-masks only the
   clashing cells (keeping the higher-confidence anchor of each conflict) and re-predicts. Reaches
-  ~95% exact-solve at a mean of **~1.7 forward passes**, then **plateaus** — the residual failures
-  are "clash-free but wrong" grids (locally consistent, globally incorrect) that a constraint
-  verifier cannot see. A learned planner is the proposed fix (see roadmap).
+  **98.8% exact-solve at a mean of ~1.8 forward passes** — vs ~6 for the baseline, a **~3.3×**
+  decoding speedup at matched accuracy.
+- **Escalation matters (ablation):** without it (keep-one-anchor only) the corrector *plateaus at
+  95.4%* — a few puzzles get stuck when the high-confidence cell of a clash is the wrong one. When a
+  board stops improving, re-masking the whole conflicted unit (anchor included) and re-predicting it
+  jointly escapes the deadlock and lifts the ceiling 95.4% → 98.8% at the same cost.
 - **ReMDM stochastic remasking:** blind (non-targeted) remasking is *worse* than the baseline here —
   targeting the actual violations is what matters.
 

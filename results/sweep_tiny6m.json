@@ -10,7 +10,7 @@
         "solve_rate": 0.466,
         "valid_rate": 0.466,
         "mean_clashes": 2.802,
-        "sec": 0.3
+        "sec": 1.3
       },
       {
         "T": 2,
@@ -19,7 +19,7 @@
         "solve_rate": 0.78,
         "valid_rate": 0.78,
         "mean_clashes": 0.95,
-        "sec": 0.4
+        "sec": 2.4
       },
       {
         "T": 3,
@@ -28,7 +28,7 @@
         "solve_rate": 0.91,
         "valid_rate": 0.91,
         "mean_clashes": 0.338,
-        "sec": 0.6
+        "sec": 3.5
       },
       {
         "T": 4,
@@ -37,7 +37,7 @@
         "solve_rate": 0.96,
         "valid_rate": 0.96,
         "mean_clashes": 0.15,
-        "sec": 0.8
+        "sec": 4.7
       },
       {
         "T": 5,
@@ -46,7 +46,7 @@
         "solve_rate": 0.986,
         "valid_rate": 0.986,
         "mean_clashes": 0.046,
-        "sec": 1.0
+        "sec": 5.8
       },
       {
         "T": 6,
@@ -55,7 +55,7 @@
         "solve_rate": 0.994,
         "valid_rate": 0.994,
         "mean_clashes": 0.02,
-        "sec": 1.2
+        "sec": 6.9
       },
       {
         "T": 8,
@@ -64,7 +64,7 @@
         "solve_rate": 0.998,
         "valid_rate": 0.998,
         "mean_clashes": 0.006,
-        "sec": 1.5
+        "sec": 9.3
       },
       {
         "T": 10,
@@ -73,7 +73,7 @@
         "solve_rate": 1.0,
         "valid_rate": 1.0,
         "mean_clashes": 0.0,
-        "sec": 1.9
+        "sec": 11.6
       }
     ],
     "corrector": [
@@ -84,7 +84,7 @@
         "solve_rate": 0.466,
         "valid_rate": 0.466,
         "mean_clashes": 2.802,
-        "sec": 0.3
+        "sec": 2.2
       },
       {
         "T": 2,
@@ -93,7 +93,7 @@
         "solve_rate": 0.892,
         "valid_rate": 0.892,
         "mean_clashes": 0.504,
-        "sec": 0.5
+        "sec": 4.2
       },
       {
         "T": 3,
@@ -102,7 +102,81 @@
         "solve_rate": 0.946,
         "valid_rate": 0.946,
         "mean_clashes": 0.294,
-        "sec": 0.7
+        "sec": 6.2
+      },
+      {
+        "T": 4,
+        "nfe": 4,
+        "mean_nfe": 1.7,
+        "solve_rate": 0.964,
+        "valid_rate": 0.964,
+        "mean_clashes": 0.194,
+        "sec": 8.2
+      },
+      {
+        "T": 5,
+        "nfe": 5,
+        "mean_nfe": 1.73,
+        "solve_rate": 0.976,
+        "valid_rate": 0.976,
+        "mean_clashes": 0.122,
+        "sec": 10.3
+      },
+      {
+        "T": 6,
+        "nfe": 6,
+        "mean_nfe": 1.76,
+        "solve_rate": 0.982,
+        "valid_rate": 0.982,
+        "mean_clashes": 0.078,
+        "sec": 12.2
+      },
+      {
+        "T": 8,
+        "nfe": 8,
+        "mean_nfe": 1.79,
+        "solve_rate": 0.988,
+        "valid_rate": 0.988,
+        "mean_clashes": 0.05,
+        "sec": 15.6
+      },
+      {
+        "T": 10,
+        "nfe": 10,
+        "mean_nfe": 1.81,
+        "solve_rate": 0.988,
+        "valid_rate": 0.988,
+        "mean_clashes": 0.05,
+        "sec": 18.2
+      }
+    ],
+    "corrector_plain": [
+      {
+        "T": 1,
+        "nfe": 1,
+        "mean_nfe": 1.0,
+        "solve_rate": 0.466,
+        "valid_rate": 0.466,
+        "mean_clashes": 2.802,
+        "sec": 2.2
+      },
+      {
+        "T": 2,
+        "nfe": 2,
+        "mean_nfe": 1.53,
+        "solve_rate": 0.892,
+        "valid_rate": 0.892,
+        "mean_clashes": 0.504,
+        "sec": 4.3
+      },
+      {
+        "T": 3,
+        "nfe": 3,
+        "mean_nfe": 1.64,
+        "solve_rate": 0.946,
+        "valid_rate": 0.946,
+        "mean_clashes": 0.294,
+        "sec": 6.2
       },
       {
         "T": 4,
@@ -111,7 +185,7 @@
         "solve_rate": 0.954,
         "valid_rate": 0.954,
         "mean_clashes": 0.254,
-        "sec": 0.8
+        "sec": 8.3
       },
       {
         "T": 5,
@@ -120,7 +194,7 @@
         "solve_rate": 0.954,
         "valid_rate": 0.954,
         "mean_clashes": 0.254,
-        "sec": 1.0
+        "sec": 10.1
       },
       {
         "T": 6,
@@ -129,7 +203,7 @@
         "solve_rate": 0.954,
         "valid_rate": 0.954,
         "mean_clashes": 0.254,
-        "sec": 1.2
+        "sec": 12.4
       },
       {
         "T": 8,
@@ -138,7 +212,7 @@
         "solve_rate": 0.954,
         "valid_rate": 0.954,
         "mean_clashes": 0.254,
-        "sec": 1.6
+        "sec": 16.5
       },
       {
         "T": 10,
@@ -147,7 +221,7 @@
         "solve_rate": 0.954,
         "valid_rate": 0.954,
         "mean_clashes": 0.254,
-        "sec": 2.0
+        "sec": 20.7
       }
     ],
     "remdm": [
@@ -158,25 +232,25 @@
         "solve_rate": 0.466,
         "valid_rate": 0.466,
         "mean_clashes": 2.802,
-        "sec": 0.3
+        "sec": 1.3
       },
       {
         "T": 2,
         "nfe": 2,
         "mean_nfe": 2,
-        "solve_rate": 0.774,
-        "valid_rate": 0.774,
-        "mean_clashes": 1.15,
-        "sec": 0.4
+        "solve_rate": 0.768,
+        "valid_rate": 0.768,
+        "mean_clashes": 1.25,
+        "sec": 2.4
       },
       {
         "T": 3,
         "nfe": 3,
         "mean_nfe": 3,
-        "solve_rate": 0.87,
-        "valid_rate": 0.87,
-        "mean_clashes": 0.76,
-        "sec": 0.6
+        "solve_rate": 0.834,
+        "valid_rate": 0.834,
+        "mean_clashes": 0.824,
+        "sec": 3.4
       },
       {
         "T": 4,
@@ -184,44 +258,44 @@
         "mean_nfe": 4,
         "solve_rate": 0.898,
         "valid_rate": 0.898,
-        "mean_clashes": 0.612,
-        "sec": 0.8
+        "mean_clashes": 0.598,
+        "sec": 4.7
       },
       {
         "T": 5,
         "nfe": 5,
         "mean_nfe": 5,
-        "solve_rate": 0.912,
-        "valid_rate": 0.912,
-        "mean_clashes": 0.458,
-        "sec": 1.0
+        "solve_rate": 0.914,
+        "valid_rate": 0.914,
+        "mean_clashes": 0.448,
+        "sec": 5.9
       },
       {
         "T": 6,
         "nfe": 6,
         "mean_nfe": 6,
-        "solve_rate": 0.908,
-        "valid_rate": 0.908,
-        "mean_clashes": 0.44,
-        "sec": 1.2
+        "solve_rate": 0.94,
+        "valid_rate": 0.942,
+        "mean_clashes": 0.34,
+        "sec": 7.1
       },
       {
         "T": 8,
         "nfe": 8,
         "mean_nfe": 8,
-        "solve_rate": 0.96,
-        "valid_rate": 0.96,
-        "mean_clashes": 0.238,
-        "sec": 1.5
+        "solve_rate": 0.94,
+        "valid_rate": 0.94,
+        "mean_clashes": 0.344,
+        "sec": 9.3
       },
       {
         "T": 10,
         "nfe": 10,
         "mean_nfe": 10,
-        "solve_rate": 0.952,
-        "valid_rate": 0.954,
-        "mean_clashes": 0.256,
-        "sec": 1.9
+        "solve_rate": 0.964,
+        "valid_rate": 0.964,
+        "mean_clashes": 0.202,
+        "sec": 11.7
       }
     ]
   },
@@ -229,16 +303,19 @@
     "0.99": {
       "confidence": 6,
       "corrector": null,
+      "corrector_plain": null,
       "remdm": null
     },
     "0.95": {
       "confidence": 4,
       "corrector": 4,
-      "remdm": 8
+      "corrector_plain": 4,
+      "remdm": 10
     },
     "0.9": {
       "confidence": 3,
       "corrector": 3,
+      "corrector_plain": 3,
       "remdm": 5
     }
   }

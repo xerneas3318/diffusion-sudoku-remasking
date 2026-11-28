@@ -27,8 +27,9 @@ from decoding import decode, decode_corrector
 from model_io import load_model_and_tokenizer, DIFFVSAR_ROOT
 from sudoku_utils import matches, is_valid_solution, num_clashing_cells
 
-SCHEDULED = {"confidence", "rule", "remdm"}   # fixed t/T schedule (decode)
-CORRECTOR = {"corrector"}                     # aggressive commit + clash repair (decode_corrector)
+SCHEDULED = {"confidence", "rule", "remdm"}        # fixed t/T schedule (decode)
+CORRECTOR = {"corrector", "corrector_plain"}       # aggressive commit + clash repair (decode_corrector)
+# "corrector" includes unit-escalation (escape stuck clashes); "corrector_plain" is the ablation.
 
 
 def evaluate(ckpt, n, batch, T_list, tracks, test_csv, params=None):
@@ -53,7 +54,8 @@ def evaluate(ckpt, n, batch, T_list, tracks, test_csv, params=None):
                 x, sm, cell_pos = build_batch(qb, tok, device)
                 if track in CORRECTOR:
                     out = decode_corrector(model, x, sm, cell_pos, max_rounds=T - 1,
-                                           vocab_size=vocab_size)
+                                           vocab_size=vocab_size,
+                                           escalate_after=None if track == "corrector_plain" else 2)
                     nfe_used_all.extend(out["nfe_used"])
                 else:
                     out = decode(model, x, sm, T, cell_pos, track=track,

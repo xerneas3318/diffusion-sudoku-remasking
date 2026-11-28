@@ -45,7 +45,7 @@ def main():
         base = decode(model, x, sm, args.baseline_T, cp, track="confidence",
                       record_trace=True, vocab_size=vs)
         corr = decode_corrector(model, x, sm, cp, max_rounds=args.corrector_rounds,
-                                record_trace=True, vocab_size=vs)
+                                record_trace=True, vocab_size=vs, escalate_after=2)
 
         # keep puzzles where the corrector sees an initial clash and then solves it (good visual)
         first_clash = corr["clash_curves"][0][0] if corr["clash_curves"][0] else 0
