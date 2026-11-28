@@ -53,6 +53,15 @@ clash repair recovers the accuracy in far fewer forward passes:
    committed cells regardless of constraints (predictor–corrector). Tests whether a generic
    schedule matches the task-specific verifier.
 
+## Across puzzles
+
+The same setup extends to other reasoning tasks from the paper (one 6M model per task). How much
+parallel decoding each puzzle tolerates is **task-dependent**: Sudoku's tight grid constraints break
+hard at high parallelism (47% solved in one pass), while Countdown's arithmetic chain parallelizes
+more gracefully (61% in one pass, saturating ~82%). See `results/fig_tasks.png` and `results/RESULTS.md`.
+3-SAT is training; path planning needs far more epochs than fit this run (the corrector + graph demo
+for it are built and ready). Full notes in `docs/PLAN.md`.
+
 ## Live demo
 
 `demo/index.html` replays recorded decoding traces: two Sudoku grids side by side (baseline vs

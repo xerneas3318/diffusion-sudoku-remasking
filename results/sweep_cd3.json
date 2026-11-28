@@ -1,0 +1,137 @@
+{
+  "task": "cd3",
+  "ckpt": "/home/xerneas/genai/diffusion-vs-ar/output/cd3",
+  "n": 500,
+  "tracks": {
+    "confidence": [
+      {
+        "T": 1,
+        "nfe": 1,
+        "mean_nfe": 1,
+        "solve_rate": 0.608,
+        "sec": 2.0
+      },
+      {
+        "T": 2,
+        "nfe": 2,
+        "mean_nfe": 2,
+        "solve_rate": 0.736,
+        "sec": 1.9
+      },
+      {
+        "T": 3,
+        "nfe": 3,
+        "mean_nfe": 3,
+        "solve_rate": 0.76,
+        "sec": 2.0
+      },
+      {
+        "T": 4,
+        "nfe": 4,
+        "mean_nfe": 4,
+        "solve_rate": 0.776,
+        "sec": 2.1
+      },
+      {
+        "T": 6,
+        "nfe": 6,
+        "mean_nfe": 6,
+        "solve_rate": 0.8,
+        "sec": 2.2
+      },
+      {
+        "T": 8,
+        "nfe": 8,
+        "mean_nfe": 8,
+        "solve_rate": 0.812,
+        "sec": 2.3
+      },
+      {
+        "T": 12,
+        "nfe": 12,
+        "mean_nfe": 12,
+        "solve_rate": 0.82,
+        "sec": 2.6
+      },
+      {
+        "T": 16,
+        "nfe": 16,
+        "mean_nfe": 16,
+        "solve_rate": 0.81,
+        "sec": 2.8
+      },
+      {
+        "T": 24,
+        "nfe": 24,
+        "mean_nfe": 24,
+        "solve_rate": 0.82,
+        "sec": 3.4
+      }
+    ],
+    "remdm": [
+      {
+        "T": 1,
+        "nfe": 1,
+        "mean_nfe": 1,
+        "solve_rate": 0.608,
+        "sec": 1.8
+      },
+      {
+        "T": 2,
+        "nfe": 2,
+        "mean_nfe": 2,
+        "solve_rate": 0.734,
+        "sec": 2.0
+      },
+      {
+        "T": 3,
+        "nfe": 3,
+        "mean_nfe": 3,
+        "solve_rate": 0.784,
+        "sec": 2.0
+      },
+      {
+        "T": 4,
+        "nfe": 4,
+        "mean_nfe": 4,
+        "solve_rate": 0.792,
+        "sec": 2.1
+      },
+      {
+        "T": 6,
+        "nfe": 6,
+        "mean_nfe": 6,
+        "solve_rate": 0.776,
+        "sec": 2.2
+      },
+      {
+        "T": 8,
+        "nfe": 8,
+        "mean_nfe": 8,
+        "solve_rate": 0.8,
+        "sec": 2.3
+      },
+      {
+        "T": 12,
+        "nfe": 12,
+        "mean_nfe": 12,
+        "solve_rate": 0.802,
+        "sec": 2.6
+      },
+      {
+        "T": 16,
+        "nfe": 16,
+        "mean_nfe": 16,
+        "solve_rate": 0.81,
+        "sec": 2.8
+      },
+      {
+        "T": 24,
+        "nfe": 24,
+        "mean_nfe": 24,
+        "solve_rate": 0.822,
+        "sec": 3.3
+      }
+    ]
+  }
+}

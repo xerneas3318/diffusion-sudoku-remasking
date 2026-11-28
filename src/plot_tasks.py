@@ -18,6 +18,7 @@ PALETTE = ["#4C72B0", "#C44E52", "#55A868", "#8172B3", "#CCB974", "#64B5CD", "#E
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sweeps", nargs="+", required=True, help="sweep_<task>.json files")
+    ap.add_argument("--labels", nargs="+", default=None, help="legend label per sweep (optional)")
     ap.add_argument("--track", default="confidence")
     ap.add_argument("--out", default="../results/fig_tasks.png")
     args = ap.parse_args()
@@ -29,8 +30,8 @@ def main():
         recs = sorted(recs, key=lambda r: r["nfe"])
         xs = [r["nfe"] for r in recs]
         ys = [r["solve_rate"] for r in recs]
-        plt.plot(xs, ys, "-o", color=PALETTE[i % len(PALETTE)], lw=2, ms=5,
-                 label=d.get("task", path))
+        label = args.labels[i] if args.labels and i < len(args.labels) else d.get("task", path)
+        plt.plot(xs, ys, "-o", color=PALETTE[i % len(PALETTE)], lw=2, ms=5, label=label)
     plt.axhline(0.99, ls=":", color="#999", lw=1)
     plt.xlabel("Forward passes (NFE) — lower is faster")
     plt.ylabel("Solve rate")
