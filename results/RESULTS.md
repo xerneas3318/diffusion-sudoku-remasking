@@ -41,6 +41,27 @@ actually used (it early-stops once a board is clash-free).
 Figures: `fig_pareto.png` (solve rate vs NFE), `fig_clashes.png` (residual violations vs NFE).
 Raw numbers: `sweep_tiny6m.json`.
 
+## Scale check: does the corrector help at 85M? (14× the model)
+
+An 85M-parameter Sudoku model (same architecture, ~20 epochs — a fully-trained 85M needs ~56h on
+one 12 GB GPU, out of scope here, so this model is deliberately undertrained).
+
+| NFE | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 14 |
+|---|---|---|---|---|---|---|---|---|
+| baseline | 0.102 | 0.312 | 0.480 | 0.640 | 0.722 | 0.814 | 0.870 | 0.978 |
+| corrector (mean NFE) | 0.360 (2.0) | 0.542 (2.6) | 0.614 (3.1) | 0.626 (3.5) | 0.662 (3.8) | 0.740 (4.4) | 0.766 (4.9) | 0.772 (5.7) |
+| corrector, no escalation | 0.360 | 0.542 | 0.614 | 0.626 | 0.628 | 0.628 | 0.628 | 0.628 |
+
+![85M scale](fig_s85_pareto.png)
+
+Two things **transfer to 14× scale**: (1) the corrector's large low-NFE advantage (36% vs 10% at
+2 passes, 61% vs 48% at 4), and (2) the escalation benefit (ceiling 63% → 77%). But there is a
+caveat: the *undertrained* 85M caps the corrector at ~77%, below the baseline's 97.8% at 14 passes,
+because at 20 epochs its clash re-predictions are not yet reliable. **The corrector is a competence
+*multiplier*, not a substitute for training** — it makes a model faster at whatever accuracy it has.
+On the fully-trained 6M it reaches ~99% at ~1.8 NFE; a fully-trained 85M would be expected to do the
+same at low NFE, but confirming that needs compute beyond this single GPU.
+
 ## Other puzzles (cross-task speed study)
 
 Baseline solve-rate-vs-NFE for different puzzle families, same 6M architecture, one model per task.

@@ -32,9 +32,9 @@ CORRECTOR = {"corrector", "corrector_plain"}       # aggressive commit + clash r
 # "corrector" includes unit-escalation (escape stuck clashes); "corrector_plain" is the ablation.
 
 
-def evaluate(ckpt, n, batch, T_list, tracks, test_csv, params=None):
+def evaluate(ckpt, n, batch, T_list, tracks, test_csv, params=None, model_cfg=None):
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    model, tok = load_model_and_tokenizer(ckpt, device=device)
+    model, tok = load_model_and_tokenizer(ckpt, model_cfg_dir=model_cfg, device=device)
     vocab_size = model.vocab_size
     puzzles = load_sudoku_csv(test_csv, n=n)
     quizzes = [q for q, _ in puzzles]
@@ -96,12 +96,14 @@ def main():
     ap.add_argument("--batch", type=int, default=100)
     ap.add_argument("--T", default="82,40,20,10,7,5,4,3,2,1")
     ap.add_argument("--tracks", default="confidence,rule,remdm")
+    ap.add_argument("--model_cfg", default=None, help="config/tokenizer dir (for bare checkpoints)")
     ap.add_argument("--out", default="../results/sweep.json")
     args = ap.parse_args()
 
     T_list = [int(x) for x in args.T.split(",")]
     tracks = args.tracks.split(",")
-    res = evaluate(args.ckpt, args.n, args.batch, T_list, tracks, args.test_csv)
+    res = evaluate(args.ckpt, args.n, args.batch, T_list, tracks, args.test_csv,
+                   model_cfg=args.model_cfg)
 
     print("\n=== NFE@target (smaller = faster) ===")
     summary = {}

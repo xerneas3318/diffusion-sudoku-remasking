@@ -1,0 +1,245 @@
+{
+  "ckpt": "/home/xerneas/genai/diffusion-vs-ar/output/sudoku85m/checkpoint-4000",
+  "n": 500,
+  "tracks": {
+    "confidence": [
+      {
+        "T": 2,
+        "nfe": 2,
+        "mean_nfe": 2,
+        "solve_rate": 0.102,
+        "valid_rate": 0.102,
+        "mean_clashes": 7.742,
+        "sec": 3.0
+      },
+      {
+        "T": 3,
+        "nfe": 3,
+        "mean_nfe": 3,
+        "solve_rate": 0.312,
+        "valid_rate": 0.312,
+        "mean_clashes": 3.854,
+        "sec": 4.3
+      },
+      {
+        "T": 4,
+        "nfe": 4,
+        "mean_nfe": 4,
+        "solve_rate": 0.48,
+        "valid_rate": 0.48,
+        "mean_clashes": 2.47,
+        "sec": 5.7
+      },
+      {
+        "T": 5,
+        "nfe": 5,
+        "mean_nfe": 5,
+        "solve_rate": 0.64,
+        "valid_rate": 0.64,
+        "mean_clashes": 1.492,
+        "sec": 7.1
+      },
+      {
+        "T": 6,
+        "nfe": 6,
+        "mean_nfe": 6,
+        "solve_rate": 0.722,
+        "valid_rate": 0.722,
+        "mean_clashes": 1.086,
+        "sec": 8.6
+      },
+      {
+        "T": 8,
+        "nfe": 8,
+        "mean_nfe": 8,
+        "solve_rate": 0.814,
+        "valid_rate": 0.814,
+        "mean_clashes": 0.674,
+        "sec": 11.4
+      },
+      {
+        "T": 10,
+        "nfe": 10,
+        "mean_nfe": 10,
+        "solve_rate": 0.87,
+        "valid_rate": 0.87,
+        "mean_clashes": 0.458,
+        "sec": 14.2
+      },
+      {
+        "T": 14,
+        "nfe": 14,
+        "mean_nfe": 14,
+        "solve_rate": 0.978,
+        "valid_rate": 0.978,
+        "mean_clashes": 0.07,
+        "sec": 19.9
+      }
+    ],
+    "corrector": [
+      {
+        "T": 2,
+        "nfe": 2,
+        "mean_nfe": 2.0,
+        "solve_rate": 0.36,
+        "valid_rate": 0.362,
+        "mean_clashes": 4.328,
+        "sec": 3.0
+      },
+      {
+        "T": 3,
+        "nfe": 3,
+        "mean_nfe": 2.64,
+        "solve_rate": 0.542,
+        "valid_rate": 0.548,
+        "mean_clashes": 2.584,
+        "sec": 4.4
+      },
+      {
+        "T": 4,
+        "nfe": 4,
+        "mean_nfe": 3.09,
+        "solve_rate": 0.614,
+        "valid_rate": 0.628,
+        "mean_clashes": 2.036,
+        "sec": 5.8
+      },
+      {
+        "T": 5,
+        "nfe": 5,
+        "mean_nfe": 3.46,
+        "solve_rate": 0.626,
+        "valid_rate": 0.642,
+        "mean_clashes": 2.002,
+        "sec": 7.2
+      },
+      {
+        "T": 6,
+        "nfe": 6,
+        "mean_nfe": 3.82,
+        "solve_rate": 0.662,
+        "valid_rate": 0.678,
+        "mean_clashes": 1.908,
+        "sec": 8.7
+      },
+      {
+        "T": 8,
+        "nfe": 8,
+        "mean_nfe": 4.42,
+        "solve_rate": 0.74,
+        "valid_rate": 0.756,
+        "mean_clashes": 1.41,
+        "sec": 11.5
+      },
+      {
+        "T": 10,
+        "nfe": 10,
+        "mean_nfe": 4.88,
+        "solve_rate": 0.766,
+        "valid_rate": 0.782,
+        "mean_clashes": 1.222,
+        "sec": 14.4
+      },
+      {
+        "T": 14,
+        "nfe": 14,
+        "mean_nfe": 5.74,
+        "solve_rate": 0.772,
+        "valid_rate": 0.788,
+        "mean_clashes": 1.186,
+        "sec": 20.1
+      }
+    ],
+    "corrector_plain": [
+      {
+        "T": 2,
+        "nfe": 2,
+        "mean_nfe": 2.0,
+        "solve_rate": 0.36,
+        "valid_rate": 0.362,
+        "mean_clashes": 4.328,
+        "sec": 3.0
+      },
+      {
+        "T": 3,
+        "nfe": 3,
+        "mean_nfe": 2.64,
+        "solve_rate": 0.542,
+        "valid_rate": 0.548,
+        "mean_clashes": 2.584,
+        "sec": 4.4
+      },
+      {
+        "T": 4,
+        "nfe": 4,
+        "mean_nfe": 3.09,
+        "solve_rate": 0.614,
+        "valid_rate": 0.628,
+        "mean_clashes": 2.036,
+        "sec": 5.8
+      },
+      {
+        "T": 5,
+        "nfe": 5,
+        "mean_nfe": 3.46,
+        "solve_rate": 0.626,
+        "valid_rate": 0.642,
+        "mean_clashes": 1.942,
+        "sec": 7.3
+      },
+      {
+        "T": 6,
+        "nfe": 6,
+        "mean_nfe": 3.82,
+        "solve_rate": 0.628,
+        "valid_rate": 0.644,
+        "mean_clashes": 1.93,
+        "sec": 8.7
+      },
+      {
+        "T": 8,
+        "nfe": 8,
+        "mean_nfe": 4.53,
+        "solve_rate": 0.628,
+        "valid_rate": 0.644,
+        "mean_clashes": 1.93,
+        "sec": 11.5
+      },
+      {
+        "T": 10,
+        "nfe": 10,
+        "mean_nfe": 5.24,
+        "solve_rate": 0.628,
+        "valid_rate": 0.644,
+        "mean_clashes": 1.93,
+        "sec": 14.4
+      },
+      {
+        "T": 14,
+        "nfe": 14,
+        "mean_nfe": 6.67,
+        "solve_rate": 0.628,
+        "valid_rate": 0.644,
+        "mean_clashes": 1.93,
+        "sec": 20.1
+      }
+    ]
+  },
+  "nfe_at_target": {
+    "0.99": {
+      "confidence": null,
+      "corrector": null,
+      "corrector_plain": null
+    },
+    "0.95": {
+      "confidence": 14,
+      "corrector": null,
+      "corrector_plain": null
+    },
+    "0.9": {
+      "confidence": 14,
+      "corrector": null,
+      "corrector_plain": null
+    }
+  }
+}

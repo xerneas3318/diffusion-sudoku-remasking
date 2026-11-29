@@ -69,6 +69,14 @@ pressure (path solves 98% in a single forward pass once trained). So the clash-r
 exactly where token coupling is tight. Path needed the full 1M-example training set — a 50k subset
 never generalized. See `results/RESULTS.md` and `docs/PLAN.md`.
 
+## Scale (85M, 14× the model)
+
+The corrector's low-NFE speedup and the escalation benefit **both transfer to an 85M model** (36%
+vs 10% baseline at 2 passes; escalation lifts the ceiling 63% → 77%). But that 85M is undertrained
+(a fully-trained one needs ~56h on one GPU), which caps the corrector at ~77% — so the corrector is
+a competence *multiplier*, not a substitute: it makes a model faster at whatever accuracy it has.
+See `results/fig_s85_pareto.png` and `results/RESULTS.md`.
+
 ## Live demo
 
 `demo/index.html` replays recorded decoding traces: two Sudoku grids side by side (baseline vs
