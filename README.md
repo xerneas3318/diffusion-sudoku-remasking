@@ -55,12 +55,19 @@ clash repair recovers the accuracy in far fewer forward passes:
 
 ## Across puzzles
 
-The same setup extends to other reasoning tasks from the paper (one 6M model per task). How much
-parallel decoding each puzzle tolerates is **task-dependent**: Sudoku's tight grid constraints break
-hard at high parallelism (47% solved in one pass), while Countdown's arithmetic chain parallelizes
-more gracefully (61% in one pass, saturating ~82%). See `results/fig_tasks.png` and `results/RESULTS.md`.
-3-SAT is training; path planning needs far more epochs than fit this run (the corrector + graph demo
-for it are built and ready). Full notes in `docs/PLAN.md`.
+The same setup extends to every reasoning task from the paper (one 6M model per task). How much
+parallel decoding each puzzle tolerates is **task-dependent**, and tracks how tightly each task's
+output tokens are coupled — solve rate at a single forward pass:
+
+**Sudoku 47% < Countdown-3 61% < 3-SAT 78% < Path planning 98%.**
+
+![cross-task speed](results/fig_tasks.png)
+
+Sudoku's 81-cell grid (row/col/box constraints) breaks hardest when many cells commit at once and
+benefits most from the correction rule; a short planning path or SAT assignment barely feels the
+pressure (path solves 98% in a single forward pass once trained). So the clash-repair method pays off
+exactly where token coupling is tight. Path needed the full 1M-example training set — a 50k subset
+never generalized. See `results/RESULTS.md` and `docs/PLAN.md`.
 
 ## Live demo
 

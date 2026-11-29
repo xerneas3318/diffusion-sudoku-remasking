@@ -9,7 +9,8 @@ browser). Open the HTML files directly, or host this folder as a static site.
 
 - **`path.html` — path planning.** Graph animation: the model proposes a whole path in one shot, the
   verifier flags a broken edge, and the corrector backtracks and re-routes. Data: `path_traces.js`.
-  Note: the planning task needs ~100 training epochs; if `path_traces.js` is absent the page says so.
-  Generate it with `src/export_path_traces.py` once a well-trained path model is available.
+  The trained path model solves 98% in one forward pass, so these traces are drawn from the ~2% of
+  cases where the one-shot path starts invalid and the corrector has something to fix. Regenerate
+  with `src/export_path_traces.py`.
 
 Regenerate traces with `scripts/run_eval.sh` (Sudoku) and `src/export_path_traces.py` (path).

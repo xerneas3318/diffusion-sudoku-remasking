@@ -60,15 +60,41 @@ Countdown tolerates parallelism **better than Sudoku**: 61% already solve in a s
 cross-token coupling than a Sudoku grid, so committing many tokens at once causes fewer conflicts.
 Its ceiling (~82%) is partly undertraining (subset + limited epochs vs the paper's hundreds).
 
-**3-SAT** (3sat5): training in progress; results + curve to be added.
+**3-SAT** (3sat5: 5-variable boolean satisfiability): 6M model, 50k rows, ~160 epochs. Exact match
+to the dataset's assignment (undercounts, since SAT can have several satisfying assignments).
 
-**Path planning** (minimal-planning / shortest path): *not usable at this budget.* The planning task
-needs ~100 training epochs on its 1M-example set; at ~9 epochs the model emits well-formed paths but
-0% are valid (12% get the first edge right), so it is honestly undertrained rather than a code issue
-(the decode/verify pipeline is validated on Sudoku). The verifier-guided path corrector + graph demo
-(`demo/path.html`, `src/path_corrector.py`, `src/export_path_traces.py`) are implemented and ready
-for a longer training run. See `docs/PLAN.md`.
+| NFE | 1 | 2 | 3 | 4 | 6 | 8 |
+|---|---|---|---|---|---|---|
+| solve | 0.784 | 0.786 | 0.800 | 0.820 | 0.846 | 0.872 |
 
-Takeaway across puzzles: the speed-vs-accuracy tradeoff and the point where parallel decoding breaks
-are **task-dependent** — tight local constraints (Sudoku) break hard at high parallelism and benefit
-most from a correction rule; looser arithmetic chains (Countdown) parallelize more gracefully.
+3-SAT tolerates parallelism the best of the three: 78% already solve in a single forward pass, rising
+gently to ~87% by 8 passes. Its output is short (a 5-token assignment), so there is little room for
+parallel commits to conflict.
+
+**Ordering across puzzles (solve rate at 1 forward pass): Sudoku 47% < Countdown 61% < 3-SAT 78%.**
+This tracks how tightly each task's output tokens are coupled — Sudoku's 81-cell grid with row/col/box
+constraints is the most sensitive to committing many tokens at once, so it breaks hardest at high
+parallelism and benefits most from a correction rule; 3-SAT's short assignment is the least coupled.
+
+**Path planning** (minimal-planning / shortest path): 6M model, full 1M set, ~45 epochs.
+
+| NFE | 1 | 2 | 3 | 4 | 6 | 8 |
+|---|---|---|---|---|---|---|
+| baseline solve | 0.980 | 0.994 | 0.998 | 1.000 | 1.000 | 1.000 |
+| corrector solve (mean NFE) | 0.980 (1.0) | 0.998 (1.02) | 0.998 (1.02) | 0.998 (1.02) | 0.998 (1.03) | 0.998 (1.03) |
+
+Path **parallelizes the best of all four puzzles: 98% solve in a single forward pass**, 100% by 4.
+Once the model has learned to plan, the output (a short sequence of edges) has almost no
+within-step token coupling, so there is essentially no parallel-decoding penalty and little for a
+corrector to fix (98% → 99.8% on the ~2% of one-shot paths that start invalid; the demo shows those
+backtrack-and-reroute cases). The difficulty of this task is in *learning* (0% valid at 9 epochs,
+87% at 20, ~100% at 45), not in *decoding*. Training on the full set is essential — a 50k subset
+never generalized (arithmetic composes from a subset; graph planning does not).
+
+### Takeaway across all four puzzles
+
+Solve rate at a single forward pass: **Sudoku 47% < Countdown 61% < 3-SAT 78% < Path 98%.** The point
+where parallel decoding breaks is **task-dependent and tracks how tightly the output tokens couple**:
+Sudoku's dense 81-cell grid constraints break hardest at high parallelism and gain the most from a
+correction rule; a short planning path or SAT assignment barely feels the pressure. The method
+contribution (rule-guided clash repair) matters exactly where the coupling is tight.
