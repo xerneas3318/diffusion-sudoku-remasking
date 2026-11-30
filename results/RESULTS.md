@@ -76,10 +76,26 @@ epochs.
 |---|---|---|---|---|---|---|---|---|
 | solve | 0.608 | 0.736 | 0.760 | 0.776 | 0.800 | 0.812 | 0.820 | 0.820 |
 
-Countdown tolerates parallelism **better than Sudoku**: 61% already solve in a single forward pass
-(vs 47% for Sudoku), and the curve saturates by ~8 passes. The arithmetic chain has weaker
+Countdown-3 tolerates parallelism **better than Sudoku**: 61% already solve in a single forward pass
+(vs 47% for Sudoku), and the curve saturates by ~8 passes. A 3-number arithmetic chain has weaker
 cross-token coupling than a Sudoku grid, so committing many tokens at once causes fewer conflicts.
-Its ceiling (~82%) is partly undertraining (subset + limited epochs vs the paper's hundreds).
+Its ceiling (~82%) is partly undertraining (subset + limited epochs).
+
+**Countdown-4** (reach a target from 4 numbers; a longer arithmetic expression): 6M model, full
+500k set, **600 epochs** (~19 h on one GPU, fully trained).
+
+| NFE | 1 | 2 | 4 | 8 | 16 | 24 | 32 | 48 | 64 |
+|---|---|---|---|---|---|---|---|---|---|
+| solve | 0.136 | 0.258 | 0.398 | 0.492 | 0.540 | 0.552 | 0.556 | 0.546 | 0.552 |
+
+The jump from 3 to 4 numbers is the sharpest contrast in the whole study. Countdown-4 is the **least
+parallelizable** task — only **13.6% solve in one forward pass** (vs 61% for Countdown-3) — and needs
+~32 passes to reach its ceiling (vs ~8 for Countdown-3), at a much lower ceiling (~56% vs ~82%). A
+longer arithmetic expression is a tightly-coupled sequential chain (each sub-equation consumes the
+previous result), so parallel commits conflict far more. **Within one task family, adding one number
+makes the task both harder and dramatically less parallel-decodable.** (At 600 epochs it is fully
+trained — the ~56% ceiling is the task's difficulty for a 6M model, not undertraining; it climbed
+23% → 52% → 56% over 29 → 264 → 600 epochs.)
 
 **3-SAT** (3sat5: 5-variable boolean satisfiability): 6M model, 50k rows, ~160 epochs. Exact match
 to the dataset's assignment (undercounts, since SAT can have several satisfying assignments).
@@ -92,10 +108,12 @@ to the dataset's assignment (undercounts, since SAT can have several satisfying 
 gently to ~87% by 8 passes. Its output is short (a 5-token assignment), so there is little room for
 parallel commits to conflict.
 
-**Ordering across puzzles (solve rate at 1 forward pass): Sudoku 47% < Countdown 61% < 3-SAT 78%.**
-This tracks how tightly each task's output tokens are coupled — Sudoku's 81-cell grid with row/col/box
-constraints is the most sensitive to committing many tokens at once, so it breaks hardest at high
-parallelism and benefits most from a correction rule; 3-SAT's short assignment is the least coupled.
+**Ordering across puzzles (solve rate at 1 forward pass): Countdown-4 14% < Sudoku 47% <
+Countdown-3 61% < 3-SAT 78% < Path 98%.** This tracks how tightly each task's output tokens are
+coupled — a long arithmetic chain (Countdown-4) and a dense grid (Sudoku) are the most sensitive to
+committing many tokens at once, so they break hardest at high parallelism; a short SAT assignment or
+a planning path is nearly coupling-free and decodes in ~1 pass. The clash-repair method pays off
+exactly where coupling is tight.
 
 **Path planning** (minimal-planning / shortest path): 6M model, full 1M set, ~45 epochs.
 
