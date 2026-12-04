@@ -1,0 +1,81 @@
+{
+ "flag": "disagree",
+ "n": 500,
+ "rows": [
+  {
+   "rounds": 1,
+   "solve_rate": 0.948,
+   "mean_nfe": 2.53,
+   "sec": 22.9,
+   "first_check": {
+    "flagged": 728,
+    "wrong": 589,
+    "hit": 539,
+    "clash": 1401,
+    "clash_hit": 717,
+    "wrong_noclash": 32,
+    "wrong_noclash_hit": 7
+   }
+  },
+  {
+   "rounds": 2,
+   "solve_rate": 0.966,
+   "mean_nfe": 3.12,
+   "sec": 27.4,
+   "first_check": {
+    "flagged": 728,
+    "wrong": 589,
+    "hit": 539,
+    "clash": 1401,
+    "clash_hit": 717,
+    "wrong_noclash": 32,
+    "wrong_noclash_hit": 7
+   }
+  },
+  {
+   "rounds": 3,
+   "solve_rate": 0.972,
+   "mean_nfe": 3.2,
+   "sec": 31.5,
+   "first_check": {
+    "flagged": 728,
+    "wrong": 589,
+    "hit": 539,
+    "clash": 1401,
+    "clash_hit": 717,
+    "wrong_noclash": 32,
+    "wrong_noclash_hit": 7
+   }
+  },
+  {
+   "rounds": 4,
+   "solve_rate": 0.972,
+   "mean_nfe": 3.25,
+   "sec": 27.9,
+   "first_check": {
+    "flagged": 728,
+    "wrong": 589,
+    "hit": 539,
+    "clash": 1401,
+    "clash_hit": 717,
+    "wrong_noclash": 32,
+    "wrong_noclash_hit": 7
+   }
+  },
+  {
+   "rounds": 6,
+   "solve_rate": 0.972,
+   "mean_nfe": 3.34,
+   "sec": 31.3,
+   "first_check": {
+    "flagged": 728,
+    "wrong": 589,
+    "hit": 539,
+    "clash": 1401,
+    "clash_hit": 717,
+    "wrong_noclash": 32,
+    "wrong_noclash_hit": 7
+   }
+  }
+ ]
+}
