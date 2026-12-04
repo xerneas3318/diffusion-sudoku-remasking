@@ -3,6 +3,11 @@
 Static, dependency-free visualizers that replay recorded decoding traces (no model runs in the
 browser). Open the HTML files directly, or host this folder as a static site.
 
+- **`speed.html` — wall-clock race.** Baseline vs corrector on timings measured on an RTX 4070 SUPER
+  (`src/bench_speed.py`, raw numbers in `speed.json`). One puzzle in slow motion on a shared GPU
+  clock, all 500 test puzzles at real speed, a solve-time histogram, and the batched-throughput result.
+  The numbers are embedded in the page, so it works from `file://`.
+
 - **`index.html` — Sudoku.** Two grids side by side (baseline confidence schedule vs the rule-guided
   clash-repair corrector). Cells flash green as they commit, red when they clash; watch the corrector
   commit everything at once and then fix its own clashes in far fewer forward passes. Data: `traces.js`.
