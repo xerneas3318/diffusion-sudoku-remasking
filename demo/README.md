@@ -3,6 +3,11 @@
 Static, dependency-free visualizers that replay recorded decoding traces (no model runs in the
 browser). Open the HTML files directly, or host this folder as a static site.
 
+- **`compare.html` — three-way race.** Baseline, rule checker and the self-correcting model
+  (fine-tuned to fix its own mistakes, no rules) on timings measured on an RTX 4070 SUPER
+  (`src/bench_compare.py`, raw numbers in `compare.json`). Scoreboard, one puzzle on a shared GPU
+  clock, 500 puzzles at real speed, solve-time histogram, batch throughput.
+
 - **`speed.html` — wall-clock race.** Baseline vs corrector on timings measured on an RTX 4070 SUPER
   (`src/bench_speed.py`, raw numbers in `speed.json`). One puzzle in slow motion on a shared GPU
   clock, all 500 test puzzles at real speed, a solve-time histogram, and the batched-throughput result.

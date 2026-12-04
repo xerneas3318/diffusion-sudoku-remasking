@@ -137,3 +137,61 @@ where parallel decoding breaks is **task-dependent and tracks how tightly the ou
 Sudoku's dense 81-cell grid constraints break hardest at high parallelism and gain the most from a
 correction rule; a short planning path or SAT assignment barely feels the pressure. The method
 contribution (rule-guided clash repair) matters exactly where the coupling is tight.
+
+## Self-correction without a checker
+
+Can the model find its own mistakes, with no Sudoku rules? Two approaches.
+
+### 1. Training-free self-check (`src/selfcheck.py`, `results/selfcheck.json`)
+
+Fill the board, then hide each filled cell and let the original model re-predict it from everything
+else (one batched pass). Cells where it disagrees with its own board are re-masked and re-filled.
+
+On the first check over 500 boards, the model flagged 539 of the 589 wrong cells (91.5%), including
+7 of the 32 wrong cells that break no rule, with 189 false alarms out of 728 flags. End to end:
+97.2% solved at ~3.2 passes. Better than the baseline at the same pass count, but behind the rule
+checker, because every board pays for the check pass and false alarms cause extra refills.
+
+### 2. Fine-tuned self-correcting model (`src/train_selfcorrect.py`)
+
+Fine-tune from the trained 6M model. Each training board contains mistakes: half are the model's own
+one-shot fill from an all-masked board (realistic errors), half have up to 20% of cells replaced with
+random wrong digits. A random fraction of cells is then masked on top. Loss: cross-entropy against
+the true solution at every solution cell. Effective batch 256, AdamW 3e-4 cosine, fp16.
+
+Decoding: fill from all-masked, then feed the board back in and take the model's prediction at every
+cell; stop when nothing changes or the model is at least tau confident in every cell.
+
+Test solve rate (500 puzzles) during training, stopping when a pass changes nothing:
+
+| Step | 1 pass | 2 | 3 | 4 | 6 | Mean passes |
+|---|---|---|---|---|---|---|
+| 0 (original model) | 0.466 | 0.778 | 0.864 | 0.888 | 0.900 | 3.04 |
+| 1000 | 0.432 | 0.962 | 0.988 | 0.994 | 0.998 | 2.62 |
+| 5000 | 0.472 | 0.966 | 0.994 | 0.996 | 0.998 | 2.57 |
+
+Confidence stop (step 5000). The plain stop needs a final pass that changes nothing; stopping when
+every cell is at least tau confident removes it:
+
+| tau | Solved | Mean passes |
+|---|---|---|
+| none | 0.998 | 2.57 |
+| 0.99 | 0.998 | 2.11 |
+| 0.95 | 0.998 | 2.00 |
+| 0.90 | 0.996 | 1.92 |
+| 0.80 | 0.980 | 1.80 |
+
+### Three-way wall-clock comparison (RTX 4070 SUPER, other GPU jobs paused)
+
+| | Baseline (T=6) | Rule checker | Self-correcting (tau=0.95) |
+|---|---|---|---|
+| Solved exactly | 0.994 | 0.988 | **0.998** |
+| Median ms / puzzle (batch 1) | 6.07 | 2.07 | **1.79** |
+| p95 ms / puzzle | 6.25 | 4.18 | **2.67** |
+| Mean forward passes | 6 | **1.79** | 2.00 |
+| All 500, batches of 100 | 1.08 s | 1.42 s | **0.35 s** |
+
+The self-correcting model is the most accurate and the fastest, without ever seeing the rules. It is
+faster per puzzle than the rule checker despite slightly more passes, because nothing runs on the CPU
+between passes. Its batch advantage is partly the decoder: it drops finished boards from the batch,
+which the rule-checker decoder does not. Raw numbers: `demo/compare.json`.

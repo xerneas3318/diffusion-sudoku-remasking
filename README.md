@@ -45,6 +45,30 @@ In large batches the corrector is currently slower: a batch waits for its slowes
 clash repair runs on the CPU. See `demo/speed.html` for the side-by-side race and
 `docs/PROJECT_LOG.md` for the fix we plan.
 
+## A model that finds its own mistakes (no rules)
+
+The rule checker above is told the Sudoku rules. We also fine-tuned the model so it can spot and fix
+its own wrong digits without being told anything (`src/train_selfcorrect.py`). Standard masked
+diffusion training only scores masked cells, so the model never learns to judge a digit already on
+the board. Here every training board contains mistakes (the model's own one-shot fills, or random
+wrong digits), and the loss asks for the correct digit at **every** cell. At decode time the model
+fills the board, re-reads it, and rewrites what it thinks is wrong; it stops when it is at least 95%
+sure of every cell. No checker, and the solution is only used for scoring.
+
+Measured on the RTX 4070 SUPER, 500 held-out puzzles (`src/bench_compare.py`):
+
+| | Baseline | Rule checker | Self-correcting (no rules) |
+|---|---|---|---|
+| Solved exactly | 99.4% | 98.8% | **99.8%** |
+| Median time per puzzle | 6.07 ms | 2.07 ms | **1.79 ms** |
+| Slowest 5% of puzzles | 6.25 ms | 4.18 ms | **2.67 ms** |
+| Mean forward passes | 6 | **1.79** | 2.00 |
+| All 500, batches of 100 | 1.08 s | 1.42 s | **0.35 s** |
+
+The fine-tune starts from the trained Sudoku model and reached this in 5,000 steps (~40 min on a
+shared GPU). The self-correcting decoder also drops finished boards from a batch and never leaves
+the GPU, which is part of its batch advantage. `demo/compare.html` races all three.
+
 - **Confidence schedule (baseline):** solve rate climbs 0.47 → 0.78 → 0.91 → 0.96 → 0.99 at NFE =
   1,2,3,4,5; reaches 100% by NFE 10.
 - **Rule-guided clash repair (ours):** commits *all* cells in one pass, then re-masks only the
@@ -104,7 +128,10 @@ what was built, in order, with the results at each step.
 
 ## Live demo
 
-`demo/speed.html` races the two decoders on timings measured on the RTX 4070 SUPER: one puzzle in
+`demo/compare.html` races all three decoders (baseline, rule checker, self-correcting model) on
+timings measured on the RTX 4070 SUPER, with a scoreboard.
+
+`demo/speed.html` races the two original decoders on timings measured on the RTX 4070 SUPER: one puzzle in
 slow motion with every forward pass placed at its real time, all 500 test puzzles played back at
 real speed, and a histogram of per-puzzle solve time.
 
@@ -123,6 +150,9 @@ src/
   decoding.py       pluggable T-step decoder (3 tracks) + the aggressive-commit corrector
   evaluate.py       NFE sweep: solve/valid rate + clashes per track; NFE@target summary
   bench_speed.py    wall-clock GPU benchmark (batch-1 latency, traces, batched throughput)
+  train_selfcorrect.py  fine-tune the model to find and fix its own mistakes (no rule checker)
+  bench_compare.py  three-way GPU benchmark: baseline vs rule checker vs self-correcting model
+  selfcheck.py      training-free variant: hide each cell and see if the model disagrees with itself
   export_traces.py  dump per-puzzle decoding traces to JSON for the demo
   plot_results.py   Pareto (solve vs NFE) and clash-vs-NFE figures
 scripts/            training + eval commands (single-GPU)

@@ -17,6 +17,8 @@ timeline
     Nov 30 : Countdown-4, 600 epochs (~19 h), least parallel task
     Dec 3  : Wall-clock benchmark on the 4070 SUPER
            : Speed-race demo, architecture and training docs
+           : Self-check without rules, then a fine-tuned self-correcting model
+           : 99.8% solved at 1.79 ms, fastest and most accurate
 ```
 
 ## 1. Starting point and question
@@ -97,11 +99,30 @@ pass). In large batches the corrector loses: a batch is only done when its slowe
 puzzle keeps running until then, and the clash repair runs in NumPy on the CPU. The page
 `demo/speed.html` shows all of this, built from the measured timings.
 
-## 9. Open items
+## 9. A model that finds its own mistakes (Dec 3)
+
+The rule checker is told the Sudoku rules. The goal here: the model should tell what is wrong on
+its own.
+
+- **Training-free self-check** (`src/selfcheck.py`): hide each filled cell and see if the original
+  model disagrees with its own answer. It found 91.5% of its wrong cells (and some that break no
+  rule), reaching 97.2% at ~3.2 passes. It works, but every board pays for an extra check pass.
+- **Fine-tuned self-correcting model** (`src/train_selfcorrect.py`): train on boards that contain
+  mistakes (the model's own fills plus random wrong digits) with the correct digit as the target at
+  every cell, so one pass learns to fill blanks, keep right digits and overwrite wrong ones. Within
+  1,000 steps it fixed ~97% of wrong digits while changing under 0.1% of correct ones. Step 5,000:
+  99.8% solved.
+- Stopping when the model is at least 95% sure of every cell removes the final confirmation pass:
+  **99.8% solved, 2.0 passes, 1.79 ms per puzzle** on the 4070 SUPER, against 6.07 ms for the
+  baseline and 2.07 ms for the rule checker. In batches of 100 it does all 500 puzzles in 0.35 s.
+- `demo/compare.html` races all three; `src/bench_compare.py` produced the numbers.
+
+## 10. Open items
 
 - **Fix batched decoding:** drop solved puzzles from the batch and move the clash repair to the GPU
   (`clash_mask_torch` already exists), so the per-puzzle speedup carries over to throughput.
-- **Close the last ~1%:** a learned planner (DDPD, arXiv 2410.06264) to flag cells that are wrong
-  but don't clash, or a hybrid that finishes with a few confidence-schedule steps.
+- **Self-correction on the other puzzles:** the fine-tune needs no task rules, so it should carry
+  over directly to Countdown, 3-SAT and path planning, and to the 85M model.
+- **Fair batch comparison:** give the rule-checker decoder the same drop-finished-boards logic.
 - **Fully train the 85M model** (~56 h) to confirm the corrector reaches ~99% at scale.
 - **Novelty scan** before any public write-up claims priority for the constraint-guided corrector.
