@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Train the 6M masked-diffusion Sudoku model on a single GPU, using the upstream HKUNLP trainer.
 # Prereqs: clone HKUNLP/diffusion-vs-ar, download its data bundle, and build the env from
-# ../requirements.txt. Point DIFFVSAR_ROOT at the clone. ~30 min on a 12 GB RTX 4070 SUPER.
+# ../requirements.txt. Point DIFFVSAR_ROOT at the clone. ~6 h (300 epochs) on a 12 GB RTX 4070 SUPER.
 #
 #   gdown 1b0OIlYL76rVVuNYIfIb-L_Ptdg6k_y0c   # -> data bundle; unzip into $DIFFVSAR_ROOT/data
 #

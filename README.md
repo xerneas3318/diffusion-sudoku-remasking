@@ -29,6 +29,22 @@ clash repair recovers the accuracy in far fewer forward passes:
 
 ![solve rate vs NFE](results/fig_pareto.png)
 
+### Measured on the GPU (RTX 4070 SUPER)
+
+Fewer forward passes turn into real time. Timing every pass with `torch.cuda.synchronize()`, one
+puzzle at a time over the 500 test puzzles:
+
+| | Baseline (6 passes) | Corrector |
+|---|---|---|
+| Median time per puzzle | 7.14 ms | **2.46 ms (2.9× faster)** |
+| Mean forward passes | 6 | 1.79 |
+| Solved exactly | 99.4% | 98.8% |
+| All 500, batches of 100 | **1.09 s** | 1.43 s |
+
+In large batches the corrector is currently slower: a batch waits for its slowest puzzle, and the
+clash repair runs on the CPU. See `demo/speed.html` for the side-by-side race and
+`docs/PROJECT_LOG.md` for the fix we plan.
+
 - **Confidence schedule (baseline):** solve rate climbs 0.47 → 0.78 → 0.91 → 0.96 → 0.99 at NFE =
   1,2,3,4,5; reaches 100% by NFE 10.
 - **Rule-guided clash repair (ours):** commits *all* cells in one pass, then re-masks only the
@@ -80,7 +96,17 @@ vs 10% baseline at 2 passes; escalation lifts the ceiling 63% → 77%). But that
 a competence *multiplier*, not a substitute: it makes a model faster at whatever accuracy it has.
 See `results/fig_s85_pareto.png` and `results/RESULTS.md`.
 
+## How it works
+
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) has diagrams of the model, the training objective,
+both decoders and the speed harness. [`docs/PROJECT_LOG.md`](docs/PROJECT_LOG.md) walks through
+what was built, in order, with the results at each step.
+
 ## Live demo
+
+`demo/speed.html` races the two decoders on timings measured on the RTX 4070 SUPER: one puzzle in
+slow motion with every forward pass placed at its real time, all 500 test puzzles played back at
+real speed, and a histogram of per-puzzle solve time.
 
 `demo/index.html` replays recorded decoding traces: two Sudoku grids side by side (baseline vs
 corrector), cells flashing green as they commit and red when they clash, with a live NFE counter.
@@ -96,19 +122,21 @@ src/
   data.py           Sudoku test loader + input construction (givens + [SEP] + masks + [EOS])
   decoding.py       pluggable T-step decoder (3 tracks) + the aggressive-commit corrector
   evaluate.py       NFE sweep: solve/valid rate + clashes per track; NFE@target summary
+  bench_speed.py    wall-clock GPU benchmark (batch-1 latency, traces, batched throughput)
   export_traces.py  dump per-puzzle decoding traces to JSON for the demo
   plot_results.py   Pareto (solve vs NFE) and clash-vs-NFE figures
 scripts/            training + eval commands (single-GPU)
 demo/               static HTML/JS visualizer + bundled traces
-docs/               PLAN.md (design) and research-notes.md (prior work, verified citations)
+docs/               ARCHITECTURE.md (diagrams), PROJECT_LOG.md (what was built), PLAN.md,
+                    research-notes.md (prior work, verified citations)
 results/            sweep JSON + figures
 ```
 
 ## Reproduce
 
 Training data and the base trainer come from HKUNLP/diffusion-vs-ar. See `scripts/train_sudoku.sh`
-for the single-GPU training command (6M model, ~30 min on a 12 GB GPU) and `scripts/run_eval.sh` for
-the sweep. Point `DIFFVSAR_ROOT` at your clone of that repo.
+for the single-GPU training command (6M model, ~6 h for 300 epochs on a 12 GB GPU),
+`scripts/run_eval.sh` for the sweep, and `scripts/run_speed.sh` for the wall-clock benchmark. Point `DIFFVSAR_ROOT` at your clone of that repo.
 
 ## Team & credit
 
