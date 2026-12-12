@@ -48,20 +48,25 @@ Three results follow on 500 held-out puzzles with a 5.5M-parameter model. First,
 
 ## Installation
 
-Training data and the base trainer come from [HKUNLP/diffusion-vs-ar](https://github.com/HKUNLP/diffusion-vs-ar). Upstream pins torch 1.13, which has no kernels for Ada GPUs; the verified stack is Python 3.11, torch 2.4.1 and CUDA 12.1.
+One command sets up everything: the upstream model code, a Python 3.11 environment, the dependencies and the data.
 
 ```bash
-git clone https://github.com/HKUNLP/diffusion-vs-ar.git
 git clone https://github.com/xerneas3318/diffusion-sudoku-remasking.git
-cd diffusion-vs-ar
-python3.11 -m venv .venv
-.venv/bin/pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cu121
-.venv/bin/pip install -r ../diffusion-sudoku-remasking/requirements.txt
-.venv/bin/gdown 1b0OIlYL76rVVuNYIfIb-L_Ptdg6k_y0c    # data bundle; unzip into ./data
-export DIFFVSAR_ROOT=$PWD
+cd diffusion-sudoku-remasking
+./setup.sh          # or: make setup
+./run.sh check      # verify Python, GPU, upstream code and data
+./run.sh demo       # interactive demos at http://localhost:8000, no GPU needed
 ```
 
-All scripts in this repository read `DIFFVSAR_ROOT` (default `~/genai/diffusion-vs-ar`) for the tokenizer, model wrapper, test set and checkpoints.
+`setup.sh` clones [HKUNLP/diffusion-vs-ar](https://github.com/HKUNLP/diffusion-vs-ar) (pinned commit) into `third_party/`, creates `.venv` with Python 3.11 (using [uv](https://docs.astral.sh/uv/) if installed, otherwise `python3.11`), installs `requirements.txt`, and downloads the upstream data bundle. It is safe to re-run. Pass `--no-data` to skip the download, or set `DIFFVSAR_ROOT` to reuse an existing upstream clone.
+
+To install the dependencies by hand instead:
+
+```bash
+python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+`requirements.txt` points pip at the CUDA 12.1 PyTorch wheels. Upstream pins torch 1.13, which has no kernels for Ada GPUs; the verified stack is Python 3.11, torch 2.4.1 and CUDA 12.1. Training and benchmarks need a CUDA GPU (12 GB is enough); the demos run anywhere.
 
 ## Method
 
@@ -215,7 +220,7 @@ The low-NFE advantage and the escalation benefit both transfer to 14x scale. The
 
 ## Demo
 
-Static pages in `demo/`; open them directly in a browser (data is bundled, no server needed) or host the folder as a static site.
+Static pages in `demo/`, no GPU needed: run `./run.sh demo` and open http://localhost:8000, open the files directly in a browser (data is bundled), or host the folder as a static site.
 
 - `demo/compare.html`: races the baseline, the rule checker and the self-correcting model on timings measured on the RTX 4070 SUPER, with a scoreboard.
 - `demo/speed.html`: one puzzle in slow motion with every forward pass placed at its real time, all 500 test puzzles at real speed, and a histogram of per-puzzle solve time.
@@ -238,7 +243,8 @@ Static pages in `demo/`; open them directly in a browser (data is bundled, no se
 | `src/tasks.py`, `src/generic_decode.py`, `src/evaluate_tasks.py` | cross-task study (Countdown, 3-SAT, path) |
 | `src/path_corrector.py`, `src/export_path_traces.py`, `src/export_traces.py` | path corrector and demo traces |
 | `src/plot_results.py`, `src/plot_tasks.py` | figures |
-| `scripts/` | training, evaluation and benchmark entry points |
+| `setup.sh`, `run.sh`, `Makefile` | one-command setup and a single entry point for every experiment |
+| `scripts/` | training, evaluation and benchmark scripts called by `run.sh` |
 | `demo/` | static HTML/JS visualizers and bundled traces |
 | `results/` | sweep JSON, figures, [`RESULTS.md`](results/RESULTS.md) |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/PROJECT_LOG.md`](docs/PROJECT_LOG.md) | diagrams; what was built, in order |
@@ -246,24 +252,22 @@ Static pages in `demo/`; open them directly in a browser (data is bundled, no se
 
 ## Reproduction
 
-With `DIFFVSAR_ROOT` set as in [Installation](#installation):
+After [Installation](#installation), every experiment is one `run.sh` command (or the matching `make` target):
 
 ```bash
-bash scripts/train_sudoku.sh     # 6M Sudoku model, ~6 h on one 12 GB GPU
-bash scripts/run_eval.sh         # NFE sweep, figures, demo traces
-bash scripts/run_speed.sh        # wall-clock benchmark -> demo/speed.json
-bash scripts/run_tasks.sh        # cross-task study
+./run.sh train         # 6M Sudoku model, ~6 h on one 12 GB GPU
+./run.sh eval          # NFE sweep for all decoders, figures, demo traces
+./run.sh speed         # wall-clock benchmark -> demo/speed.json
+./run.sh selfcorrect   # self-correcting fine-tune, 5,000 steps, ~40 min
+./run.sh compare       # three-way benchmark -> demo/compare.json
+./run.sh selfcheck     # training-free self-check
+./run.sh tasks         # cross-task sweeps (needs a model per task under output/<task>)
+./run.sh all           # train -> eval -> speed -> selfcorrect -> compare
 ```
 
-Self-correcting model and the three-way benchmark:
+Extra arguments are passed to the underlying script, for example `./run.sh selfcorrect --steps 1000`. `./run.sh help` lists every command. `DIFFVSAR_ROOT`, `PY` and `CKPT` override the upstream clone, the Python interpreter and the checkpoint.
 
-```bash
-cd src
-$DIFFVSAR_ROOT/.venv/bin/python train_selfcorrect.py --steps 5000
-$DIFFVSAR_ROOT/.venv/bin/python bench_compare.py --tau 0.95 --out ../demo/compare.json
-```
-
-Run benchmarks on an otherwise idle GPU; another job sharing it inflates and skews the times. The upstream trainer calls `init_process_group('nccl')` unconditionally, so `train_sudoku.sh` sets up a one-process group.
+Run benchmarks on an otherwise idle GPU; another job sharing it inflates and skews the times. The upstream trainer calls `init_process_group('nccl')` unconditionally, so `scripts/train_sudoku.sh` sets up a one-process group.
 
 ## Limitations
 

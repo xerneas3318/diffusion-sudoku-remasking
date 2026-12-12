@@ -2,7 +2,9 @@
 # The upstream repo pins torch 1.13 which has no Ada kernels; we use torch 2.x and keep the old
 # transformers/datasets stack it was written against (with hub/numpy/pyarrow/pandas pinned to
 # versions that still work with transformers 4.37.2).
-torch==2.4.1            # install from the cu121 index: --index-url https://download.pytorch.org/whl/cu121
+# Install with: pip install -r requirements.txt   (or just run ./setup.sh)
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch==2.4.1
 transformers==4.37.2
 datasets==2.14.7
 accelerate==0.27.2

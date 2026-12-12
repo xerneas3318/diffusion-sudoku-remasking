@@ -10,3 +10,4 @@ cache/
 data/
 .DS_Store
 .ipynb_checkpoints/
+third_party/
